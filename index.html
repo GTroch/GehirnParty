@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gehirn-Party! – Aktivierungs- und Merkspiele</title>
+<style>
+  :root{--pink:#e6398f;--lila:#8e3fbf;--blau:#2f8fe8;--gruen:#4cb825;--gelb:#f2b705;--orange:#ff8a24;--rot:#ef3b3b;--tuerkis:#18b3a6;--ink:#2b2340;--tA:#ef3b3b;--tB:#2f8fe8}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Comic Sans MS","Chalkboard SE","Comic Neue","Trebuchet MS",system-ui,sans-serif;color:var(--ink);min-height:100vh;
+    background:radial-gradient(circle at 6% 14%,#e2f8d6 0 10%,transparent 11%),radial-gradient(circle at 94% 10%,#ffe3f1 0 11%,transparent 12%),
+    radial-gradient(circle at 90% 90%,#ddf1ff 0 12%,transparent 13%),radial-gradient(circle at 8% 90%,#fff3c4 0 10%,transparent 11%),
+    linear-gradient(160deg,#f8fff1,#fff7fb 50%,#f3f9ff)}
+  .wrap{max-width:1200px;margin:0 auto;padding:24px 18px 50px}
+  header{text-align:center;margin:8px 0 20px}
+  .title{font-size:clamp(2.2rem,6vw,4.2rem);font-weight:900;margin:0;line-height:1.1}
+  .title span{text-shadow:3px 3px 0 rgba(0,0,0,.12)}
+  .subtitle{font-size:clamp(1.05rem,2.4vw,1.45rem);color:var(--lila);margin:.4em 0 0;font-weight:700}
+  .intro{max-width:780px;margin:10px auto 0;text-align:center;font-size:1.05rem;line-height:1.5}
+  .section-h{font-size:1.4rem;margin:26px 4px 10px;font-weight:900}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px}
+  .card{background:#fff;border-radius:26px;padding:20px 22px 22px;box-shadow:0 8px 0 rgba(0,0,0,.05),0 14px 30px rgba(80,40,120,.12);border-top:10px solid var(--c);display:flex;flex-direction:column}
+  .card .icon{font-size:2.8rem;line-height:1}
+  .card h2{margin:6px 0 4px;font-size:1.55rem;color:var(--c)}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+  .badge{font-size:.8rem;font-weight:800;border-radius:999px;padding:3px 10px}
+  .badge.a{background:#fff0d6;color:#b86200}.badge.g{background:#e7f0ff;color:#2366b8}.badge.t{background:#eefbe7;color:#2f7d12}.badge.w{background:#fde7f3;color:#b3206d}.badge.k{background:#f0e8ff;color:#6a2fa0}
+  .card p{margin:.3em 0;line-height:1.45}
+  .card .how{background:#faf8ff;border-radius:16px;padding:10px 12px;margin:10px 0 12px;font-size:.95rem}
+  .card .how b{color:var(--c)}
+  .card .play{margin-top:auto;font:inherit;font-size:1.2rem;font-weight:900;color:#fff;border:none;border-radius:16px;padding:12px;cursor:pointer;background:var(--c);box-shadow:0 5px 0 rgba(0,0,0,.18)}
+  .card .play:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .randrow{text-align:center;margin-top:26px}
+  .randbtn{font:inherit;font-size:1.4rem;font-weight:900;color:#fff;border:none;border-radius:20px;padding:14px 30px;cursor:pointer;background:linear-gradient(90deg,var(--pink),var(--orange),var(--gelb),var(--gruen),var(--blau),var(--lila));box-shadow:0 6px 0 #a42d6c}
+  footer{text-align:center;margin-top:26px;color:#8a82a0;font-size:.88rem;line-height:1.5}
+  kbd{background:#fff;border:2px solid #d8d2e8;border-bottom-width:4px;border-radius:8px;padding:1px 7px;font-family:inherit;font-weight:800}
+
+  /* Bühne */
+  #stage{position:fixed;inset:0;z-index:50;display:none;overflow:hidden;user-select:none;
+    background:radial-gradient(circle at 12% 20%,rgba(76,184,37,.10) 0 9%,transparent 10%),radial-gradient(circle at 85% 75%,rgba(230,57,143,.09) 0 12%,transparent 13%),
+    radial-gradient(circle at 80% 15%,rgba(242,183,5,.12) 0 7%,transparent 8%),linear-gradient(135deg,#f2ffe9,#fff0f8 50%,#eef7ff)}
+  #stage.on{display:block}
+  .topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:12px 16px;z-index:5;flex-wrap:wrap}
+  .pill{background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.08);white-space:nowrap}
+  .score{color:#fff;transition:transform .2s}
+  .score.A{background:var(--tA)} .score.B{background:var(--tB)}
+  .score.turn{transform:scale(1.15);box-shadow:0 0 0 4px #fff,0 0 0 8px var(--gelb)}
+  .grow{flex:1}
+  .tbtn{font:inherit;font-weight:800;border:none;border-radius:999px;padding:9px 16px;cursor:pointer;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+  .tbtn:hover{background:#fdf2ff}
+  .live-speed{white-space:nowrap;display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:4px 16px;box-shadow:0 4px 0 rgba(0,0,0,.08);font-weight:800}
+  .live-speed input{width:140px;accent-color:var(--lila)}
+  #play{position:absolute;inset:70px 16px 36px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+  .progress{position:absolute;left:16px;right:16px;bottom:12px;height:14px;background:#fff;border-radius:999px;overflow:hidden}
+  .progress div{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--orange),var(--gelb),var(--gruen),var(--blau),var(--lila));transition:width .3s}
+
+  .introbox{background:#fff;border-radius:28px;padding:24px 30px;max-width:920px;width:100%;max-height:100%;overflow:auto;box-shadow:0 10px 30px rgba(80,40,120,.15);text-align:left;border-top:12px solid var(--c)}
+  .introbox h2{margin:0 0 6px;font-size:clamp(1.8rem,4.5vh,2.8rem);color:var(--c)}
+  .introbox .rules{font-size:clamp(1.05rem,2.6vh,1.4rem);line-height:1.5}
+  .introbox .rules li{margin:4px 0}
+  .settings{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:14px;background:#f7f5fc;border-radius:18px;padding:14px 16px}
+  @media(max-width:720px){.settings{grid-template-columns:1fr}}
+  .settings .lab{font-weight:800;font-size:.95rem;margin-bottom:5px;display:block}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg input{display:none}
+  .seg label{flex:1 1 auto;text-align:center;cursor:pointer;padding:8px 10px;border-radius:12px;background:#fff;font-weight:700;border:3px solid transparent;font-size:.95rem}
+  .seg input:checked+label{border-color:var(--c);color:var(--c)}
+  .check{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;font-size:.95rem}
+  .check input{width:20px;height:20px;accent-color:var(--c)}
+  input[type=range]{width:100%;accent-color:var(--c)}
+  .speedrow{display:flex;justify-content:space-between;font-size:.8rem;color:#7a7190;font-weight:700}
+  .gobtn{display:block;width:100%;margin-top:16px;font:inherit;font-size:1.7rem;font-weight:900;color:#fff;border:none;border-radius:20px;padding:14px;cursor:pointer;background:var(--c);box-shadow:0 6px 0 rgba(0,0,0,.2)}
+
+  #countdown{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:8;background:rgba(255,255,255,.6);backdrop-filter:blur(3px)}
+  #countdown.on{display:flex}
+  #cdNum{font-size:min(50vh,42vw);font-weight:900;line-height:1;text-shadow:8px 8px 0 rgba(0,0,0,.12)}
+  #cdText{font-size:clamp(1.3rem,4vh,2.4rem);font-weight:900;color:var(--lila)}
+  .zoom{animation:zoom 1s ease-out}
+  @keyframes zoom{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}85%{opacity:1}100%{transform:scale(.6);opacity:0}}
+  .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:9;background:rgba(255,255,255,.75);backdrop-filter:blur(4px);text-align:center;padding:20px}
+  .overlay.on{display:flex}
+  .overlay h2{font-size:clamp(2rem,7vh,4.5rem);margin:0 0 10px}
+  .overlay p{font-size:1.3rem;font-weight:700;margin:6px 0 18px}
+  .bigbtn{font:inherit;font-size:1.3rem;font-weight:900;border:none;border-radius:18px;padding:12px 22px;margin:6px;cursor:pointer;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+  .bigbtn.g{background:var(--gruen)}.bigbtn.b{background:var(--blau)}.bigbtn.p{background:var(--pink)}.bigbtn.o{background:var(--orange)}.bigbtn.l{background:var(--lila)}
+  .bigbtn.A{background:var(--tA)}.bigbtn.B{background:var(--tB)}.bigbtn.grey{background:#a39bb8}
+  .confetti{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards;z-index:10}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  .pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .hintline{font-weight:800;color:#8a82a0;font-size:1rem;margin-top:1.5vh}
+  .sol{min-height:1.6em;font-size:clamp(1.3rem,4.5vh,2.6rem);font-weight:900;margin-top:2vh;opacity:0;transition:opacity .25s}
+  .sol.show{opacity:1}
+  .bigtitle{font-size:clamp(2rem,8vh,5rem);font-weight:900;line-height:1.1}
+  .sub{font-size:clamp(1.3rem,4.5vh,2.4rem);font-weight:800}
+
+  /* Pfeile */
+  .arrow{width:min(48vh,40vw);height:min(48vh,40vw);transition:none}
+  /* Doppelt */
+  .dbl{font-size:min(38vh,30vw);line-height:1.1;width:min(50vh,42vw);height:min(50vh,42vw);background:#fff;border-radius:40px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+  .dbl.blank{background:#fff;opacity:.6}
+  /* Rechnen */
+  .op{font-size:min(36vh,26vw);font-weight:900;line-height:1;text-shadow:8px 8px 0 rgba(0,0,0,.1)}
+  .chain{font-size:clamp(1.4rem,5vh,3rem);font-weight:900;margin:2vh 0;line-height:1.5}
+  .chain span{display:inline-block;background:#fff;border-radius:14px;padding:2px 14px;margin:4px;box-shadow:0 4px 0 rgba(0,0,0,.07)}
+  /* Koffer */
+  .koffer{font-size:min(20vh,16vw);line-height:1}
+  .item{font-size:min(28vh,22vw);line-height:1.05}
+  .itemname{font-size:clamp(2rem,8vh,4.5rem);font-weight:900}
+  .ilist{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:95vw;margin:2vh 0}
+  .ilist div{background:#fff;border-radius:18px;padding:8px 12px;box-shadow:0 5px 0 rgba(0,0,0,.07);font-weight:800;min-width:min(12vh,10vw)}
+  .ilist div b{display:block;font-size:min(8vh,6vw);line-height:1.1}
+  .ilist div small{color:#a39bb8}
+  /* Memory */
+  .mgrid{display:grid;gap:1.4vh;justify-content:center}
+  .mcard{width:var(--s);height:var(--s);perspective:600px;cursor:pointer}
+  .mcard .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+  .mcard.open .in,.mcard.done .in{transform:rotateY(180deg)}
+  .mcard .f,.mcard .b{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+  .mcard .b{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;font-weight:900;font-size:calc(var(--s)*.38);box-shadow:0 5px 0 rgba(0,0,0,.12)}
+  .mcard .f{background:#fff;transform:rotateY(180deg);font-size:calc(var(--s)*.6);box-shadow:0 5px 0 rgba(0,0,0,.08)}
+  .mcard.done.A .f{box-shadow:0 0 0 6px var(--tA)} .mcard.done.B .f{box-shadow:0 0 0 6px var(--tB)} .mcard.done.N .f{box-shadow:0 0 0 6px var(--gruen)}
+  .mcard.done{cursor:default}
+  .turnmsg{font-size:clamp(1.2rem,4vh,2.2rem);font-weight:900;margin-bottom:1.5vh;min-height:1.3em}
+  /* Emoji-Rätsel */
+  .riddle{font-size:min(28vh,18vw);line-height:1.1;display:flex;align-items:center;gap:3vw}
+  .riddle i{font-style:normal;font-size:.45em;color:#a39bb8;font-weight:900}
+  .hint{font-size:clamp(1.6rem,6vh,3.2rem);font-weight:900;letter-spacing:.35em;color:var(--lila);min-height:1.3em;margin-top:1vh}
+  .answer{font-size:clamp(2.4rem,10vh,6rem);font-weight:900;color:var(--gruen)}
+  .alt{font-size:clamp(1rem,3vh,1.6rem);font-weight:800;color:#8a82a0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="title" id="title">Gehirn-Party!</h1>
+    <p class="subtitle">🎉 6 Aktivierungs- und Merkspiele für den Unterrichtsstart 🎉</p>
+    <p class="intro">Alle Spiele funktionieren am Platz und dauern ca. 3–7 Minuten. Am besten über den Beamer: Spiel wählen, Regeln vorlesen, los! Bei den <b>Team-Spielen</b> treten zwei Hälften der Klasse gegeneinander an – <b style="color:#ef3b3b">Team Rot</b> gegen <b style="color:#2f8fe8">Team Blau</b>.</p>
+  </header>
+
+  <div class="section-h">⚡ Wach werden &amp; aufpassen</div>
+  <div class="cards" id="cardsA"></div>
+  <div class="section-h">🧠 Merken &amp; Team-Duelle</div>
+  <div class="cards" id="cardsB"></div>
+  <div class="randrow"><button class="randbtn" id="randBtn">🎲 Überrasch uns – Zufallsspiel!</button></div>
+  <footer>Im Spiel: <kbd>Leertaste</kbd> weiter / Pause · <kbd>+</kbd> / <kbd>−</kbd> Tempo · <kbd>Esc</kbd> zurück zur Übersicht · Tipp: „Vollbild“ für den Beamer</footer>
+</div>
+
+<div id="stage">
+  <div class="topbar">
+    <span class="pill" id="gamePill">Spiel</span>
+    <span class="pill" id="roundPill" style="display:none"></span>
+    <span class="pill score A" id="scoreA" style="display:none">🔴 Team Rot: 0</span>
+    <span class="pill score B" id="scoreB" style="display:none">🔵 Team Blau: 0</span>
+    <span class="grow"></span>
+    <span class="live-speed" id="liveBox" style="display:none">🐢 <input type="range" id="liveSpeed" min="0" max="100"> 🐇 <span id="liveVal"></span></span>
+    <button class="tbtn" id="pauseBtn" style="display:none">⏸ Pause</button>
+    <button class="tbtn" id="fsBtn">⛶ Vollbild</button>
+    <button class="tbtn" id="exitBtn">🏠 Übersicht</button>
+  </div>
+  <div id="play"></div>
+  <div class="progress"><div id="prog"></div></div>
+  <div id="countdown"><div id="cdText">Alle bereit?</div><div id="cdNum">3</div></div>
+  <div class="overlay" id="pauseOv"><h2>⏸ Pause</h2><p>Kurz durchatmen …</p>
+    <div><button class="bigbtn g" id="resumeBtn">▶ Weiter</button><button class="bigbtn p" id="pExit">🏠 Übersicht</button></div></div>
+  <div class="overlay" id="doneOv"><h2 id="doneTitle">🎉 Super gemacht! 🎉</h2><p id="doneText"></p>
+    <div><button class="bigbtn g" id="againBtn">🔁 Nochmal</button><button class="bigbtn o" id="otherBtn">🎲 Anderes Spiel</button><button class="bigbtn p" id="dExit">🏠 Übersicht</button></div></div>
+</div>
+
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+const COLS=['#e6398f','#8e3fbf','#2f8fe8','#18b3a6','#4cb825','#ff8a24','#ef3b3b','#f2b705'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>(Math.round(s*10)/10).toFixed(1).replace('.',',')+' s';
+{const t=$('title'),tx=t.textContent;t.textContent='';[...tx].forEach((c,i)=>{const s=document.createElement('span');s.textContent=c;s.style.color=COLS[i%COLS.length];t.appendChild(s)})}
+
+let actx=null;
+function beep(f=660,d=.12,type='sine',v=.15){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d+.02)}catch(e){}}
+const fanfare=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.15),i*140));
+
+/* ---------- Inhalte ---------- */
+const DIRS={up:{deg:0,t:'⬆️ nach oben – Arme hoch!'},right:{deg:90,t:'➡️ nach rechts zeigen'},down:{deg:180,t:'⬇️ nach unten – Hände auf den Tisch'},left:{deg:270,t:'⬅️ nach links zeigen'}};
+const OPP={up:'down',down:'up',left:'right',right:'left'};
+const DBL_POOL=['🍎','🐶','⚽','🚀','🌵','🎸','🐢','🍕','⭐','🦊','🎈','🍩'];
+const KOFFER=[['🧦','Socken'],['🪥','eine Zahnbürste'],['🧸','einen Teddy'],['🍌','eine Banane'],['⚽','einen Fußball'],['🕶️','eine Sonnenbrille'],['📚','ein Buch'],['🎸','eine Gitarre'],['☂️','einen Regenschirm'],['🍕','eine Pizza'],['🌵','einen Kaktus'],['👑','eine Krone'],['⏰','einen Wecker'],['🔦','eine Taschenlampe'],['🐧','einen Pinguin'],['🥾','Wanderschuhe'],['🥨','eine Brezel'],['🎈','einen Luftballon'],['🕯️','eine Kerze'],['🔑','einen Schlüssel'],['🧀','ein Stück Käse'],['🎩','einen Zylinder'],['🪁','einen Drachen'],['🦖','einen Dinosaurier'],['🧁','einen Muffin'],['🎺','eine Trompete'],['🛼','Rollschuhe'],['🍉','eine Melone']];
+const MEMO={tiere:'🐶 🐱 🦊 🐼 🐸 🐵 🦁 🐷 🐙 🦒 🐢 🐧'.split(' '),essen:'🍎 🍌 🍕 🍩 🍓 🧀 🥨 🍉 🍔 🥕 🍪 🍇'.split(' '),mix:'🚀 🎸 ⏰ 🌈 🔑 📚 🎩 🌻 🦋 🚗 ⚽ 🎁'.split(' ')};
+const RAETSEL=[
+ ['☀️','🌸','Sonnenblume'],['🌧️','🏹','Regenbogen'],['✋','👞','Handschuh'],['👓','🐍','Brillenschlange'],['🦁','🦷','Löwenzahn'],
+ ['🔑','🕳️','Schlüsselloch'],['🦷','🪥','Zahnbürste'],['🧀','🍰','Käsekuchen'],['🐸','👑','Froschkönig'],['📖','🐛','Bücherwurm'],
+ ['🧊','🐻','Eisbär'],['🌳','🏠','Baumhaus'],['👁️','🍏','Augapfel'],['✈️','⚓','Flughafen'],['🍓','🍦','Erdbeereis'],
+ ['🌍','🫐','Erdbeere'],['❄️','👨','Schneemann'],['🦶','⚽','Fußball'],['🍎','🌳','Apfelbaum'],['💤','🧢','Schlafmütze'],
+ ['🏫','🎒','Schultasche','auch: Schulranzen'],['🔥','🚒','Feuerwehr','auch: Feuerwehrauto'],['🌊','⭐','Seestern'],['🍌','🥛','Bananenmilch'],
+ ['🎅','🌲','Weihnachtsbaum'],['🌧️','🪱','Regenwurm'],['🐔','🥚','Hühnerei'],['🐟','🥖','Fischbrötchen'],['🐶','🏠','Hundehütte','auch: Hundehaus'],['🎂','🕯️','Geburtstagskerze']
+];
+
+/* ---------- Spiele ---------- */
+const GAMES={
+ pfeil:{sec:'A',icon:'🧭',title:'Pfeil-Wirbel',c:'#2f8fe8',badges:['a'],
+  short:'Pfeile wirbeln über den Bildschirm – alle zeigen blitzschnell in die richtige Richtung!',
+  how:'Mit dem Arm in <b>Pfeilrichtung zeigen</b>. Profi: <b style="color:#ef3b3b">roter Pfeil</b> = genau andersrum!',
+  rules:`<ul><li>Ein Pfeil erscheint. Alle zeigen <b>sofort mit beiden Armen</b> in seine Richtung:</li>
+   <li>⬅️ ➡️ nach links / rechts zeigen · ⬆️ Arme hoch · ⬇️ Hände flach auf den Tisch.</li>
+   <li><b>🔥 Profi:</b> Ist der Pfeil <b style="color:#ef3b3b">ROT</b>, macht ihr das <b>Gegenteil</b>! (Roter Pfeil nach links → nach rechts zeigen.)</li>
+   <li>Wer daneben liegt, lacht kurz – und macht weiter! 😄</li></ul>`,
+  tempo:{min:.7,max:4,def:2},
+  opts:[{k:'rounds',type:'seg',label:'Anzahl Pfeile',o:[['15','15'],['25','25'],['40','40']],d:'25'},{k:'sol',type:'check',label:'✅ Lösung kurz einblenden'}],auto:true},
+
+ doppelt:{sec:'A',icon:'👀',title:'Doppelt gesehen?',c:'#e6398f',badges:['a','g'],
+  short:'Bilder erscheinen nacheinander. Kommt eins doppelt? Dann wird geklatscht!',
+  how:'Gleiches Bild wie <b>gerade eben</b> → <b>klatschen</b> 👏. Profi: wie <b>vorletztes</b> Bild!',
+  rules:`<ul><li>Nacheinander erscheinen Bilder. Schaut genau hin!</li>
+   <li><b>⭐ Basis:</b> Ist das Bild <b>dasselbe wie das direkt davor</b>, klatscht ihr einmal laut in die Hände 👏.</li>
+   <li><b>🔥 Profi:</b> Ihr klatscht nur, wenn das Bild <b>dasselbe wie das VORLETZTE</b> ist (zwei Bilder zurück). Dafür müsst ihr euch immer zwei Bilder merken!</li>
+   <li>Falscher Klatscher? Kein Problem – einfach weiter konzentrieren.</li></ul>`,
+  tempo:{min:1,max:4,def:2.2},
+  opts:[{k:'rounds',type:'seg',label:'Anzahl Bilder',o:[['20','20'],['30','30'],['45','45']],d:'30'},{k:'sol',type:'check',label:'✅ Lösung kurz einblenden'}],auto:true},
+
+ rechnen:{sec:'A',icon:'🧮',title:'Rechen-Rakete',c:'#ff8a24',badges:['t','g'],
+  short:'Eine Startzahl, dann Rechenschritt auf Rechenschritt – wer hat am Ende das richtige Ergebnis?',
+  how:'Im Kopf <b>mitrechnen</b> – am Ende das <b>Ergebnis</b> zeigen oder aufschreiben.',
+  rules:`<ul><li>Zuerst erscheint eine <b>Startzahl</b>, danach nacheinander Rechenschritte wie „+ 4“ oder „− 3“.</li>
+   <li>Rechnet <b>still im Kopf</b> mit – nichts aufschreiben!</li>
+   <li>Bei <b>„🚀 Ergebnis?“</b> schreibt jeder sein Ergebnis groß auf einen Zettel und hält ihn auf Kommando hoch (oder alle rufen es gemeinsam).</li>
+   <li><b>🔥 Profi:</b> Auch Mal- und Geteilt-Aufgaben und größere Zahlen.</li></ul>`,
+  tempo:{min:1,max:5,def:2.5},
+  opts:[{k:'len',type:'seg',label:'Rechenschritte',o:[['4','4'],['6','6'],['8','8']],d:'6'},{k:'rounds',type:'seg',label:'Runden',o:[['3','3'],['5','5'],['8','8']],d:'5'}],auto:false},
+
+ koffer:{sec:'B',icon:'🧳',title:'Zauberkoffer',c:'#18b3a6',badges:['g'],
+  short:'„Ich packe in meinen Koffer …“ – jede Runde kommt ein verrückter Gegenstand dazu!',
+  how:'Neuen Gegenstand merken, dann <b>alle zusammen</b> den ganzen Koffer aufsagen.',
+  rules:`<ul><li>Jede Runde zaubert einen neuen Gegenstand in den Koffer, z. B. „🐧 einen Pinguin“.</li>
+   <li>Dann sagt die ganze Klasse im Chor: <b>„Ich packe in meinen Koffer …“</b> – und zählt <b>alle</b> Gegenstände in der richtigen Reihenfolge auf.</li>
+   <li>Danach wird aufgelöst. Wie voll kriegt ihr den Koffer?</li>
+   <li><b>🔥 Profi:</b> Die Gegenstände werden nur kurz gezeigt. Extra-schwer: <b>rückwärts</b> aufzählen!</li>
+   <li>Tipp: Stellt euch die Gegenstände als lustige Geschichte vor – so merkt man sie viel besser! 🪄</li></ul>`,
+  tempo:{min:1.5,max:6,def:3.5},
+  opts:[{k:'start',type:'seg',label:'Startinhalt',o:[['1','1 Gegenstand'],['3','3 Gegenstände']],d:'1'},{k:'back',type:'check',label:'🔄 Rückwärts aufzählen'}],auto:false},
+
+ memory:{sec:'B',icon:'🃏',title:'Klassen-Memory',c:'#8e3fbf',badges:['g','k'],
+  short:'Das klassische Memory – Team Rot gegen Team Blau. Wer findet die meisten Paare?',
+  how:'Team nennt <b>zwei Kartennummern</b>. Paar gefunden → Punkt und <b>nochmal</b>!',
+  rules:`<ul><li>Die Klasse wird in <b style="color:#ef3b3b">Team Rot</b> und <b style="color:#2f8fe8">Team Blau</b> geteilt (z. B. linke und rechte Hälfte).</li>
+   <li>Das Team, das dran ist, einigt sich flüsternd auf <b>zwei Kartennummern</b>. Die Lehrkraft (oder ein Kind am Board) deckt sie auf.</li>
+   <li><b>Paar gefunden?</b> Punkt fürs Team – und es darf nochmal. Sonst ist das andere Team dran.</li>
+   <li>Das andere Team schaut natürlich gut mit – es kann sich die Karten ja auch merken! 😉</li>
+   <li><b>⭐ Basis:</b> Am Anfang werden alle Karten 5 Sekunden lang gezeigt. <b>🔥 Profi:</b> keine Vorschau.</li></ul>`,
+  opts:[{k:'size',type:'seg',label:'Anzahl Karten',o:[['12','12'],['16','16'],['20','20']],d:'16'},{k:'theme',type:'seg',label:'Motive',o:[['tiere','🐶 Tiere'],['essen','🍕 Essen'],['mix','🎲 Bunt']],d:'tiere'},{k:'teams',type:'check',label:'👥 Team-Duell (sonst spielt die ganze Klasse zusammen)',d:true}],auto:false},
+
+ raetsel:{sec:'B',icon:'🤔',title:'Emoji-Rätsel',c:'#4cb825',badges:['w','k'],
+  short:'Zwei Emojis ergeben zusammen ein Wort: 🦁 + 🦷 = ? Welches Team kommt zuerst drauf?',
+  how:'Aus zwei Bildern ein <b>zusammengesetztes Wort</b> bilden. Melden – erstes Team gewinnt den Punkt.',
+  rules:`<ul><li>Es erscheinen zwei Emojis. Zusammen ergeben sie ein <b>zusammengesetztes Nomen</b>.</li>
+   <li>Beispiel: 🌧️ + 🏹 = <b>Regenbogen</b>.</li>
+   <li>Wer die Lösung weiß, meldet sich still für sein Team. Die Lehrkraft nimmt dran und vergibt den Punkt.</li>
+   <li>Kommt niemand drauf? Mit <b>💡 Tipp</b> erscheinen der Anfangsbuchstabe und die Anzahl der Buchstaben.</li>
+   <li><b>🔥 Profi:</b> Ihr bekommt nur 15 Sekunden Zeit, danach wird automatisch der Tipp gezeigt.</li></ul>`,
+  opts:[{k:'rounds',type:'seg',label:'Anzahl Rätsel',o:[['6','6'],['10','10'],['15','15']],d:'10'},{k:'teams',type:'check',label:'👥 Team-Duell mit Punkten',d:true}],auto:false}
+};
+const BADGE={a:['a','🎯 Aufmerksamkeit'],g:['g','🧠 Gedächtnis'],t:['t','➗ Kopfrechnen'],w:['w','🔤 Wortschatz'],k:['k','🤝 Teamgeist']};
+
+Object.entries(GAMES).forEach(([id,g])=>{
+  const d=document.createElement('div');d.className='card';d.style.setProperty('--c',g.c);
+  d.innerHTML=`<div class="icon">${g.icon}</div><h2>${g.title}</h2><div class="badges">${g.badges.map(b=>`<span class="badge ${BADGE[b][0]}">${BADGE[b][1]}</span>`).join('')}</div>
+    <p>${g.short}</p><div class="how">${g.how}</div><button class="play">▶ Spielen</button>`;
+  d.querySelector('.play').onclick=()=>openGame(id);
+  $(g.sec==='A'?'cardsA':'cardsB').appendChild(d);
+});
+$('randBtn').onclick=()=>openGame(pick(Object.keys(GAMES)));
+
+/* ---------- Rahmen ---------- */
+const S={id:null,g:null,opt:{},sec:2,running:false,paused:false,t:null,t2:null,next:null,manual:null,score:{A:0,B:0},turn:null,saved:{}};
+const play=$('play');
+function later(fn,ms){clearTimeout(S.t);S.next=fn;S.t=setTimeout(()=>{S.next=null;if(S.running&&!S.paused)fn()},ms)}
+function clearTimers(){clearTimeout(S.t);clearTimeout(S.t2);clearTimeout(S.cd);clearInterval(S.iv);S.next=null;S.manual=null}
+const hasT=()=>!!S.g.tempo;
+const sl2sec=v=>S.g.tempo.max-(S.g.tempo.max-S.g.tempo.min)*(v/100);
+const sec2sl=s=>Math.round((S.g.tempo.max-s)/(S.g.tempo.max-S.g.tempo.min)*100);
+const setProg=f=>$('prog').style.width=(Math.max(0,Math.min(1,f))*100)+'%';
+function setRound(t){const p=$('roundPill');p.style.display=t?'':'none';p.textContent=t||''}
+function showScores(on){['A','B'].forEach(k=>{$('score'+k).style.display=on?'':'none'});updScores()}
+function updScores(){$('scoreA').textContent='🔴 Team Rot: '+S.score.A;$('scoreB').textContent='🔵 Team Blau: '+S.score.B;
+  $('scoreA').classList.toggle('turn',S.turn==='A');$('scoreB').classList.toggle('turn',S.turn==='B')}
+function addPoint(t){S.score[t]++;updScores();beep(t==='A'?700:820,.15,'triangle',.14);
+  const el=$('score'+t);el.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:400})}
+
+function openGame(id){
+  clearTimers();S.running=false;S.paused=false;S.id=id;S.g=GAMES[id];const g=S.g;
+  $('stage').classList.add('on');$('stage').style.setProperty('--c',g.c);
+  $('doneOv').classList.remove('on');$('pauseOv').classList.remove('on');
+  $('gamePill').textContent=g.icon+' '+g.title;setRound(null);S.turn=null;showScores(false);
+  $('liveBox').style.display='none';$('pauseBtn').style.display='none';setProg(0);
+  const keep=S.saved[id]||{};
+  const seg=(k,label,o,d)=>`<div><span class="lab">${label}</span><div class="seg">${o.map(([v,l],i)=>`<input type="radio" name="o_${k}" id="o_${k}_${i}" value="${v}" ${v===d?'checked':''}><label for="o_${k}_${i}">${l}</label>`).join('')}</div></div>`;
+  const opts=[seg('level','Schwierigkeit',[['basis','⭐ Basis'],['profi','🔥 Profi']],keep.level||'basis'),
+    ...g.opts.map(o=>o.type==='seg'?seg(o.k,o.label,o.o,keep[o.k]||o.d):`<div style="align-self:center"><label class="check"><input type="checkbox" data-k="${o.k}" ${(o.k in keep?keep[o.k]:o.d)?'checked':''}> ${o.label}</label></div>`)].join('');
+  let tempoHtml='';
+  if(hasT()){const tv=keep.sec||g.tempo.def;tempoHtml=`<div style="grid-column:1/-1"><span class="lab">🐢 Tempo 🐇 – Anzeigezeit: <span id="tval" style="color:${g.c}">${fmt(tv)}</span></span>
+    <input type="range" id="tempo" min="0" max="100" value="${sec2sl(tv)}"><div class="speedrow"><span>🐢 langsam (${fmt(g.tempo.max)})</span><span>schnell (${fmt(g.tempo.min)}) 🐇</span></div></div>`}
+  play.innerHTML=`<div class="introbox" style="--c:${g.c}"><h2>${g.icon} ${g.title}</h2><div class="rules">${g.rules}</div>
+    <div class="settings">${opts}${tempoHtml}</div><button class="gobtn" id="goBtn">▶ Start mit Countdown</button></div>`;
+  if(hasT())$('tempo').oninput=e=>$('tval').textContent=fmt(sl2sec(+e.target.value));
+  $('goBtn').onclick=startGame;S.inIntro=true;
+}
+function readOpts(){const o={};play.querySelectorAll('input[type=radio]:checked').forEach(r=>o[r.name.slice(2)]=r.value);
+  play.querySelectorAll('input[type=checkbox]').forEach(c=>o[c.dataset.k]=c.checked);if(hasT())o.sec=sl2sec(+$('tempo').value);return o}
+function startGame(){
+  if(S.inIntro){S.opt=readOpts();S.saved[S.id]={...S.opt}}
+  S.inIntro=false;S.profi=S.opt.level==='profi';S.sec=S.opt.sec||2;S.score={A:0,B:0};S.turn=null;
+  if(hasT()){$('liveSpeed').value=sec2sl(S.sec);$('liveVal').textContent=fmt(S.sec);$('liveBox').style.display=''}
+  $('pauseBtn').style.display=S.g.auto||hasT()?'':'none';
+  $('doneOv').classList.remove('on');play.innerHTML='';setProg(0);
+  showScores(!!S.opt.teams);
+  countdown(()=>{S.running=true;RUN[S.id]()});
+}
+function countdown(done){
+  const cd=$('countdown'),num=$('cdNum'),tx=$('cdText');cd.classList.add('on');
+  const msgs={3:'Alle bereit? 👀',2:'Kopf an …',1:'Fertig …',0:'LOS! 🚀'};let n=3;
+  const tick=()=>{num.textContent=n;num.style.color=COLS[(3-n)*2%COLS.length];tx.textContent=msgs[n];
+    num.classList.remove('zoom');void num.offsetWidth;num.classList.add('zoom');beep(n===0?990:520,n===0?.35:.13,n===0?'triangle':'sine',.18);
+    if(n===0)S.cd=setTimeout(()=>{cd.classList.remove('on');done()},800);else{n--;S.cd=setTimeout(tick,1000)}};
+  tick();
+}
+function finish(text,title){
+  S.running=false;clearTimers();setProg(1);S.turn=null;updScores();
+  if(S.opt.teams){const a=S.score.A,b=S.score.B;
+    title=a>b?'🏆 Team Rot gewinnt!':b>a?'🏆 Team Blau gewinnt!':'🤝 Unentschieden!';
+    text=`${a} : ${b} – ${text||'Super gespielt, beide Teams!'}`}
+  $('doneTitle').textContent=title||'🎉 Super gemacht! 🎉';$('doneText').textContent=text||'Eure Köpfe sind jetzt hellwach! 🧠⚡';
+  $('doneOv').classList.add('on');fanfare();
+  for(let i=0;i<110;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=COLS[i%COLS.length];
+    c.style.animationDuration=(2+Math.random()*2.5)+'s';c.style.animationDelay=(Math.random()*.8)+'s';$('stage').appendChild(c);setTimeout(()=>c.remove(),5200)}
+}
+function showSol(html,color){if(!S.opt.sol)return;clearTimeout(S.t2);
+  S.t2=setTimeout(()=>{const s=play.querySelector('.sol');if(s){s.innerHTML=html;s.style.color=color||'#2b2340';s.classList.add('show')}},S.sec*600)}
+// Buttons im Spielfeld: data-act="m" führt S.manual aus, data-fn ruft eine registrierte Funktion
+let FN={};
+function btn(label,fn,cls='g'){const id='f'+Math.random().toString(36).slice(2,8);FN[id]=fn;return `<button class="bigbtn ${cls}" data-fn="${id}">${label}</button>`}
+function primary(label,fn,cls='g'){S.manual=fn;return btn(label,fn,cls)}
+play.addEventListener('click',e=>{const b=e.target.closest('[data-fn]');if(!b)return;const f=FN[b.dataset.fn];if(f){S.manual=null;FN={};f()}});
+const spaceHint='<div class="hintline">oder <kbd>Leertaste</kbd></div>';
+
+/* ================= SPIELE ================= */
+const RUN={
+ /* ---------- Pfeil-Wirbel ---------- */
+ pfeil(){
+  let i=0;const total=+S.opt.rounds;let last=null;
+  const normalCols=['#2f8fe8','#4cb825','#8e3fbf','#18b3a6','#f2b705'];
+  const step=()=>{
+    if(++i>total)return finish('Blitzschnelle Reaktionen! 🧭 Ihr seid hellwach.');
+    setRound(i+' / '+total);setProg((i-1)/total);
+    let d;do{d=pick(Object.keys(DIRS))}while(d===last&&Math.random()<.7);last=d;
+    const red=S.profi&&Math.random()<.35;
+    const col=red?'#ef3b3b':pick(normalCols);
+    const pos=S.profi?`translate(${rnd(-18,18)}vw,${rnd(-8,8)}vh)`:'';
+    play.innerHTML=`<svg class="arrow pop" viewBox="0 0 100 100" style="transform:${pos} rotate(${DIRS[d].deg}deg)"><path d="M50 6 L90 48 H64 V94 H36 V48 H10 Z" fill="${col}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><div class="sol"></div>`;
+    beep(600,.05,'square',.05);
+    const ans=red?OPP[d]:d;
+    showSol(DIRS[ans].t,'#2b2340');
+    later(step,S.sec*1000);
+  };step();
+ },
+
+ /* ---------- Doppelt gesehen ---------- */
+ doppelt(){
+  const n=S.profi?2:1,total=+S.opt.rounds,pool=DBL_POOL.slice(0,S.profi?8:6);const seq=[];let i=0;
+  const step=()=>{
+    if(++i>total)return finish('Adleraugen! 👀 Kein Doppelgänger ist euch entwischt.');
+    setRound(i+' / '+total);setProg((i-1)/total);
+    let e;const ref=seq.length>=n?seq[seq.length-n]:null;
+    if(ref&&Math.random()<.32)e=ref;
+    else{do{e=pick(pool)}while(e===ref||(n===2&&e===seq[seq.length-1]&&Math.random()<.5))}
+    seq.push(e);const hit=e===ref;
+    play.innerHTML=`<div class="dbl pop">${e}</div><div class="sol"></div>`;
+    beep(560,.05,'square',.04);
+    showSol(hit?'👏 Doppelt!':'–',hit?'#e6398f':'#c9c2da');
+    later(()=>{play.innerHTML=`<div class="dbl blank"></div><div class="sol"></div>`;later(step,200)},S.sec*1000);
+  };step();
+ },
+
+ /* ---------- Rechen-Rakete ---------- */
+ rechnen(){
+  const total=+S.opt.rounds,len=+S.opt.len;let round=0;
+  const makeChain=()=>{
+    let v=S.profi?rnd(5,20):rnd(2,10);const start=v,ops=[];
+    for(let k=0;k<len;k++){
+      let op,x,nv;
+      for(let tries=0;tries<50;tries++){
+        const types=S.profi?['+','−','×','÷','+','−']:['+','−'];
+        op=pick(types);
+        if(op==='+'){x=S.profi?rnd(3,20):rnd(1,9);nv=v+x}
+        if(op==='−'){x=S.profi?rnd(3,20):rnd(1,9);nv=v-x}
+        if(op==='×'){x=pick([2,3,4]);nv=v*x}
+        if(op==='÷'){x=pick([2,3,4,5]);nv=v%x===0?v/x:-1}
+        if(nv>=0&&nv<=(S.profi?100:30)&&Number.isInteger(nv))break;
+      }
+      if(!(nv>=0&&nv<=(S.profi?100:30)&&Number.isInteger(nv))){op=v>5?'−':'+';x=1;nv=op==='+'?v+1:v-1}
+      ops.push([op,x]);v=nv;
+    }
+    return {start,ops,res:v};
+  };
+  const next=()=>{
+    if(++round>total)return finish('Rechen-Raketen gestartet! 🚀 Starke Köpfe!');
+    setRound('Runde '+round+' / '+total);setProg((round-1)/total);
+    const c=makeChain();
+    play.innerHTML=`<div class="sub pop" style="color:#ff7a10">🏁 Startzahl</div><div class="op pop" style="color:#ff7a10">${c.start}</div>`;
+    beep(660,.12,'triangle',.12);
+    let k=0;
+    const show=()=>{
+      if(k>=c.ops.length)return ask(c);
+      const [op,x]=c.ops[k];const col=COLS[k%COLS.length];
+      play.innerHTML=`<div class="sub" style="color:#a39bb8">Schritt ${k+1} von ${c.ops.length}</div><div class="op pop" style="color:${col}">${op} ${x}</div>`;
+      beep(520+k*40,.07,'square',.05);k++;later(show,S.sec*1000);
+    };
+    later(show,S.sec*1000);
+  };
+  const ask=c=>{
+    beep(880,.3,'triangle',.15);
+    play.innerHTML=`<div class="bigtitle pop" style="color:#e6398f">🚀 Ergebnis?</div><div class="sub" style="margin:2vh 0">Aufschreiben … und auf Kommando hochhalten!</div>
+      <div>${primary('🔍 Auflösen',()=>reveal(c),'b')}</div>${spaceHint}`;
+  };
+  const reveal=c=>{
+    let v=c.start;const parts=[`<span>${c.start}</span>`];
+    c.ops.forEach(([op,x])=>{parts.push(`<span style="color:#ff7a10">${op} ${x}</span>`)});
+    play.innerHTML=`<div class="chain">${parts.join(' ')} =</div><div class="op pop" style="color:#4cb825">${c.res}</div>
+      <div style="margin-top:2vh">${primary(round<total?'➡ Nächste Runde':'🏁 Fertig',next,'g')}</div>${spaceHint}`;
+  };
+  next();
+ },
+
+ /* ---------- Zauberkoffer ---------- */
+ koffer(){
+  const pool=shuffle(KOFFER);let packed=[],round=0;const back=!!S.opt.back;
+  const showT=S.profi?Math.max(1.2,S.sec*.6):S.sec;
+  const newRound=()=>{
+    round++;
+    const add=round===1?+S.opt.start:1;
+    const fresh=[];for(let i=0;i<add&&pool.length;i++)fresh.push(pool.shift());
+    if(!fresh.length)return finish(`Der Koffer ist randvoll: ${packed.length} Gegenstände! 🧳 Unglaubliches Gedächtnis!`);
+    setRound('Runde '+round+' · '+(packed.length+fresh.length)+' im Koffer');setProg(Math.min(1,round/10));
+    let k=0;
+    const showItem=()=>{
+      if(k>=fresh.length){packed=packed.concat(fresh);return recite()}
+      const it=fresh[k];
+      play.innerHTML=`<div class="koffer">🧳✨</div><div class="sub" style="color:#18b3a6">Ich packe in meinen Koffer …</div><div class="item pop">${it[0]}</div><div class="itemname pop">${it[1]}</div>`;
+      beep(700,.15,'triangle',.12);k++;later(showItem,showT*1000);
+    };
+    showItem();
+  };
+  const recite=()=>{
+    play.innerHTML=`<div class="koffer pop">🧳</div><div class="bigtitle" style="color:#e6398f">Jetzt alle zusammen!</div>
+      <div class="sub" style="margin:1vh 0 2vh">„Ich packe in meinen Koffer …“ – alle <b>${packed.length}</b> Sachen${back?' <b>RÜCKWÄRTS</b> 🔄':''}!</div>
+      <div class="ilist">${packed.map((_,i)=>`<div><b style="color:#c9c2da">?</b><small>${i+1}</small></div>`).join('')}</div>
+      <div>${primary('🔍 Auflösen',reveal,'b')}</div>${spaceHint}`;
+  };
+  const reveal=()=>{
+    const list=back?packed.slice().reverse():packed;
+    play.innerHTML=`<div class="bigtitle pop" style="color:#18b3a6">Im Koffer${back?' (rückwärts)':''}:</div>
+      <div class="ilist">${list.map((it,i)=>`<div class="pop"><b>${it[0]}</b>${it[1]}<br><small>${i+1}</small></div>`).join('')}</div>
+      <div>${primary('➕ Noch was einpacken!',newRound,'g')} ${btn('🏁 Fertig',()=>finish(`Euer Koffer: ${packed.length} Gegenstände! 🧳 Super gemerkt!`),'p')}</div>${spaceHint}`;
+  };
+  newRound();
+ },
+
+ /* ---------- Klassen-Memory ---------- */
+ memory(){
+  const size=+S.opt.size,pairs=size/2,teams=!!S.opt.teams;
+  const motifs=shuffle(MEMO[S.opt.theme]).slice(0,pairs);
+  const deck=shuffle(motifs.concat(motifs));
+  const cols=size===12?4:size===16?4:5;const rows=size/cols;
+  S.turn=teams?'A':null;updScores();
+  let open=[],found=0,lock=false,moves=0;
+  const s=`min(${(62/rows).toFixed(1)}vh,${(80/cols).toFixed(1)}vw)`;
+  const msg=()=>teams?`<span style="color:${S.turn==='A'?'#ef3b3b':'#2f8fe8'}">${S.turn==='A'?'🔴 Team Rot':'🔵 Team Blau'} ist dran!</span>`:`Züge: ${moves}`;
+  play.innerHTML=`<div class="turnmsg" id="tmsg">${msg()}</div><div class="mgrid" id="mg" style="grid-template-columns:repeat(${cols},auto);--s:${s}">
+    ${deck.map((e,i)=>`<div class="mcard" data-i="${i}" style="--c1:${COLS[i%COLS.length]};--c2:${COLS[(i+3)%COLS.length]}"><div class="in"><div class="b">${i+1}</div><div class="f">${e}</div></div></div>`).join('')}</div>`;
+  setRound(`Paare: 0 / ${pairs}`);
+  const cards=[...play.querySelectorAll('.mcard')];
+  if(!S.profi){lock=true;cards.forEach(c=>c.classList.add('open'));$('tmsg').innerHTML='👀 Gut merken … <span id="peek">5</span>';
+    let p=5;S.iv=setInterval(()=>{p--;const el=$('peek');if(el)el.textContent=p;if(p<=0){clearInterval(S.iv);cards.forEach(c=>c.classList.remove('open'));lock=false;$('tmsg').innerHTML=msg()}},1000)}
+  $('mg').onclick=e=>{
+    const c=e.target.closest('.mcard');if(!c||lock||c.classList.contains('open')||c.classList.contains('done'))return;
+    c.classList.add('open');open.push(c);beep(600,.05,'square',.05);
+    if(open.length<2)return;
+    moves++;lock=true;const [a,b]=open;open=[];
+    if(deck[a.dataset.i]===deck[b.dataset.i]){
+      setTimeout(()=>{const cls=teams?S.turn:'N';[a,b].forEach(x=>{x.classList.add('done',cls)});found++;
+        if(teams)addPoint(S.turn);else beep(880,.15,'triangle',.12);
+        setRound(`Paare: ${found} / ${pairs}`);setProg(found/pairs);lock=false;$('tmsg').innerHTML=(teams?'🎉 Paar! Nochmal – ':'🎉 Paar! ')+msg();
+        if(found===pairs)setTimeout(()=>finish(teams?'Alle Paare gefunden!':`Alle Paare in ${moves} Zügen gefunden! 🃏`),700)},450);
+    } else {
+      setTimeout(()=>{a.classList.remove('open');b.classList.remove('open');if(teams){S.turn=S.turn==='A'?'B':'A';updScores()}
+        lock=false;$('tmsg').innerHTML=msg();beep(300,.12,'sine',.08)},1500);
+    }
+  };
+ },
+
+ /* ---------- Emoji-Rätsel ---------- */
+ raetsel(){
+  const total=+S.opt.rounds,teams=!!S.opt.teams,list=shuffle(RAETSEL).slice(0,total);let i=0;
+  const next=()=>{
+    if(++i>total)return finish('Wort-Detektive! 🔍 Was für kluge Köpfe.');
+    const r=list[i-1];setRound('Rätsel '+i+' / '+total);setProg((i-1)/total);
+    const hint=()=>{const h=$('hint');if(h&&!h.dataset.on){h.dataset.on=1;h.textContent=r[2][0]+' '+'_ '.repeat(r[2].length-1)+` (${r[2].length})`;beep(500,.1,'sine',.1)}};
+    play.innerHTML=`<div class="riddle pop"><span>${r[0]}</span><i>+</i><span>${r[1]}</span><i>=</i><span style="font-size:.6em;color:#c9c2da">?</span></div>
+      <div class="hint" id="hint"></div><div class="sub" id="timer" style="color:#a39bb8;min-height:1.3em"></div>
+      <div style="margin-top:2vh">${btn('💡 Tipp',()=>{hint();rebind()},'o')} ${primary('🔍 Lösung',()=>reveal(r),'b')}</div>${spaceHint}`;
+    beep(660,.12,'triangle',.12);
+    function rebind(){S.manual=()=>reveal(r);
+      // Buttons nach Tipp wieder aktiv machen
+      const box=play.querySelector('.hint').nextElementSibling.nextElementSibling;box.innerHTML=`${primary('🔍 Lösung',()=>reveal(r),'b')}`}
+    if(S.profi){let t=15;$('timer').textContent='⏱️ '+t;S.iv=setInterval(()=>{t--;const el=$('timer');if(!el){clearInterval(S.iv);return}
+      if(S.paused)return;el.textContent=t>0?'⏱️ '+t:'';if(t<=3&&t>0)beep(440,.06,'sine',.08);if(t<=0){clearInterval(S.iv);hint();rebind()}},1000)}
+  };
+  const reveal=r=>{
+    clearInterval(S.iv);
+    play.innerHTML=`<div class="riddle"><span>${r[0]}</span><i>+</i><span>${r[1]}</span><i>=</i></div><div class="answer pop">${r[2]}</div><div class="alt">${r[3]||'&nbsp;'}</div>
+      <div style="margin-top:2.5vh">${teams?btn('🔴 Punkt für Rot',()=>{addPoint('A');next()},'A')+' '+btn('🔵 Punkt für Blau',()=>{addPoint('B');next()},'B')+' ':''}${primary(teams?'➡ Ohne Punkt weiter':'➡ Nächstes Rätsel',next,teams?'grey':'g')}</div>${spaceHint}`;
+    fanfare();
+  };
+  next();
+ }
+};
+
+/* ---------- Steuerung ---------- */
+function pause(on){if(!S.running||!S.g)return;S.paused=on;$('pauseOv').classList.toggle('on',on);$('pauseBtn').textContent=on?'▶ Weiter':'⏸ Pause';
+  if(on){clearTimeout(S.t);clearTimeout(S.t2)}else if(S.next){const f=S.next;later(f,500)}}
+function exitStage(){clearTimers();S.running=false;S.paused=false;S.inIntro=false;$('countdown').classList.remove('on');$('stage').classList.remove('on');
+  $('pauseOv').classList.remove('on');$('doneOv').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function setLive(v){if(!hasT())return;v=Math.max(0,Math.min(100,v));$('liveSpeed').value=v;S.sec=sl2sec(v);$('liveVal').textContent=fmt(S.sec);S.opt.sec=S.sec;if(S.saved[S.id])S.saved[S.id].sec=S.sec}
+$('liveSpeed').oninput=e=>setLive(+e.target.value);
+$('pauseBtn').onclick=()=>pause(!S.paused);$('resumeBtn').onclick=()=>pause(false);
+$('exitBtn').onclick=exitStage;$('pExit').onclick=exitStage;$('dExit').onclick=exitStage;
+$('againBtn').onclick=()=>startGame();
+$('otherBtn').onclick=()=>openGame(pick(Object.keys(GAMES).filter(i=>i!==S.id)));
+$('fsBtn').onclick=()=>{if(!document.fullscreenElement)$('stage').requestFullscreen?.().catch(()=>{});else document.exitFullscreen()};
+document.addEventListener('keydown',e=>{
+  if(!$('stage').classList.contains('on'))return;
+  if(e.code==='Space'){e.preventDefault();
+    if(S.inIntro)return startGame();
+    if($('doneOv').classList.contains('on'))return startGame();
+    if(S.paused)return pause(false);
+    if(S.manual){const f=S.manual;S.manual=null;FN={};return f()}
+    if(S.running&&S.g.auto)pause(true)}
+  else if(e.key==='Escape')exitStage();
+  else if(e.key==='p'||e.key==='P')pause(!S.paused);
+  else if((e.key==='+'||e.key==='ArrowUp')&&!S.inIntro){e.preventDefault();setLive(+$('liveSpeed').value+8)}
+  else if((e.key==='-'||e.key==='ArrowDown')&&!S.inIntro){e.preventDefault();setLive(+$('liveSpeed').value-8)}
+});
+})();
+</script>
+</body>
+</html>
