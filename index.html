@@ -183,7 +183,7 @@ function beep(f=660,d=.12,type='sine',v=.15){try{actx=actx||new(window.AudioCont
 const fanfare=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.15),i*140));
 
 /* ---------- Inhalte ---------- */
-const DIRS={up:{deg:0,t:'⬆️ nach oben – Arme hoch!'},right:{deg:90,t:'➡️ nach rechts zeigen'},down:{deg:180,t:'⬇️ nach unten – Hände auf den Tisch'},left:{deg:270,t:'⬅️ nach links zeigen'}};
+const DIRS={up:{deg:0,t:'Arme hoch!'},right:{deg:90,t:'nach rechts zeigen'},down:{deg:180,t:'Hände auf den Tisch'},left:{deg:270,t:'nach links zeigen'}};
 const OPP={up:'down',down:'up',left:'right',right:'left'};
 const DBL_POOL=['🍎','🐶','⚽','🚀','🌵','🎸','🐢','🍕','⭐','🦊','🎈','🍩'];
 const KOFFER=[['🧦','Socken'],['🪥','eine Zahnbürste'],['🧸','einen Teddy'],['🍌','eine Banane'],['⚽','einen Fußball'],['🕶️','eine Sonnenbrille'],['📚','ein Buch'],['🎸','eine Gitarre'],['☂️','einen Regenschirm'],['🍕','eine Pizza'],['🌵','einen Kaktus'],['👑','eine Krone'],['⏰','einen Wecker'],['🔦','eine Taschenlampe'],['🐧','einen Pinguin'],['🥾','Wanderschuhe'],['🥨','eine Brezel'],['🎈','einen Luftballon'],['🕯️','eine Kerze'],['🔑','einen Schlüssel'],['🧀','ein Stück Käse'],['🎩','einen Zylinder'],['🪁','einen Drachen'],['🦖','einen Dinosaurier'],['🧁','einen Muffin'],['🎺','eine Trompete'],['🛼','Rollschuhe'],['🍉','eine Melone']];
@@ -207,7 +207,7 @@ const GAMES={
    <li><b>🔥 Profi:</b> Ist der Pfeil <b style="color:#ef3b3b">ROT</b>, macht ihr das <b>Gegenteil</b>! (Roter Pfeil nach links → nach rechts zeigen.)</li>
    <li>Wer daneben liegt, lacht kurz – und macht weiter! 😄</li></ul>`,
   tempo:{min:.7,max:4,def:2},
-  opts:[{k:'rounds',type:'seg',label:'Anzahl Pfeile',o:[['15','15'],['25','25'],['40','40']],d:'25'},{k:'sol',type:'check',label:'✅ Lösung kurz einblenden'}],auto:true},
+  opts:[{k:'rounds',type:'seg',label:'Anzahl Pfeile',o:[['15','15'],['25','25'],['40','40']],d:'25'},{k:'sol',type:'check',label:'✅ Lösung kurz einblenden'},{k:'wander',type:'check',label:'📍 Pfeile an wechselnden Stellen zeigen'}],auto:true},
 
  doppelt:{sec:'A',icon:'👀',title:'Doppelt gesehen?',c:'#e6398f',badges:['a','g'],
   short:'Bilder erscheinen nacheinander. Kommt eins doppelt? Dann wird geklatscht!',
@@ -355,11 +355,13 @@ const RUN={
     let d;do{d=pick(Object.keys(DIRS))}while(d===last&&Math.random()<.7);last=d;
     const red=S.profi&&Math.random()<.35;
     const col=red?'#ef3b3b':pick(normalCols);
-    const pos=S.profi?`translate(${rnd(-18,18)}vw,${rnd(-8,8)}vh)`:'';
-    play.innerHTML=`<svg class="arrow pop" viewBox="0 0 100 100" style="transform:${pos} rotate(${DIRS[d].deg}deg)"><path d="M50 6 L90 48 H64 V94 H36 V48 H10 Z" fill="${col}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><div class="sol"></div>`;
+    // Position (optional) sitzt auf dem äußeren Container, die Drehung direkt in der SVG-Grafik –
+    // so kann die Plopp-Animation weder Richtung noch Position überschreiben.
+    const pos=S.opt.wander?`translate(${rnd(-18,18)}vw,${rnd(-8,8)}vh)`:'none';
+    play.innerHTML=`<div style="transform:${pos}"><svg class="arrow pop" viewBox="0 0 100 100"><g transform="rotate(${DIRS[d].deg} 50 50)"><path d="M50 6 L90 48 H64 V94 H36 V48 H10 Z" fill="${col}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g></svg></div><div class="sol"></div>`;
     beep(600,.05,'square',.05);
     const ans=red?OPP[d]:d;
-    showSol(DIRS[ans].t,'#2b2340');
+    showSol(red?'🔄 Roter Pfeil = Gegenteil: '+DIRS[ans].t:DIRS[ans].t, red?'#ef3b3b':'#2b2340');
     later(step,S.sec*1000);
   };step();
  },
